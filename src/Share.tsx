@@ -4,7 +4,7 @@ import { makeGuestLink, uploadStrip } from './cloud'
 import { supabaseReady } from './config/supabase'
 import { exportJpeg } from './strip'
 
-export default function Share({ strip, preview, onBack, onDone }: { strip: HTMLCanvasElement; preview: React.ReactNode; onBack: () => void; onDone: () => void }) {
+export default function Share({ strip, preview, onDone }: { strip: HTMLCanvasElement; preview: React.ReactNode; onDone: () => void }) {
   const [file, setFile] = useState<File | null>(null)
   const [url, setUrl] = useState('')
   const [state, setState] = useState<'idle' | 'busy' | 'ready' | 'failed'>('idle')
@@ -63,7 +63,7 @@ export default function Share({ strip, preview, onBack, onDone }: { strip: HTMLC
           {canShare && <button className="btn" onClick={share}>Share</button>}
           {url && <a className="btn" href={url} download="photobooth.jpg">Save</a>}
         </div>
-        <div className="row end"><button className="btn quiet" onClick={onBack}>Back</button><button className="btn" onClick={onDone}>Start over</button></div>
+        <div className="row end"><button className="btn" onClick={onDone}>Start over</button></div>
       </div>
     </section>
   )

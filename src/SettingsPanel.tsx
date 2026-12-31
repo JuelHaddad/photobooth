@@ -31,7 +31,7 @@ export default function SettingsPanel({ value, onChange, onClose }: { value: Set
       <h2>{creating ? 'Choose a host PIN' : 'Host PIN'}</h2>
       <input aria-label="PIN" type="password" inputMode="numeric" autoComplete="off" maxLength={8} value={pin} onChange={e => setPinText(e.target.value)} />
       <p role="alert" className="note">{note}</p>
-      <div className="row"><button type="button" className="btn" onClick={onClose}>Back</button><button className="btn primary">Continue</button></div>
+      <div className="row"><button className="btn primary">Continue</button></div>
     </form></section>
   )
   return (

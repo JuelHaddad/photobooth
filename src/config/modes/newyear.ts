@@ -4,6 +4,7 @@ export const newyear: Mode = {
   id: 'newyear',
   name: "New Year's",
   greeting: 'Happy New Year',
+  stickers: ['hat', 'crown', 'shades', 'bow', 'heart', 'star', 'sparkle', 'gem', 'balloon', 'firework', 'popper', 'disco', 'moon', 'dove'],
   background: {
     sky: ['#070d22', '#0f1b40', '#23274f'],
     sparks: ['#f3dfae', '#d9b365', '#fff6df', '#c9a0a0'],

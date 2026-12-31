@@ -3,7 +3,7 @@ import { getCamera, snap, stopCamera } from './camera'
 import { beep, shutter } from './sound'
 import type { Layout } from './strip'
 
-interface Props { layout: Layout; seconds: number; indexes: number[]; onDone: (shots: Map<number, HTMLCanvasElement>) => void; onCancel: () => void }
+interface Props { layout: Layout; seconds: number; indexes: number[]; onDone: (shots: Map<number, HTMLCanvasElement>) => void }
 
 const friendly = (e: unknown) => {
   const name = (e as Error)?.name
@@ -12,7 +12,7 @@ const friendly = (e: unknown) => {
   return 'We could not start the camera. Please try again.'
 }
 
-export default function Capture({ layout, seconds, indexes, onDone, onCancel }: Props) {
+export default function Capture({ layout, seconds, indexes, onDone }: Props) {
   const video = useRef<HTMLVideoElement>(null)
   const [error, setError] = useState('')
   const [attempt, setAttempt] = useState(0)
@@ -56,7 +56,7 @@ export default function Capture({ layout, seconds, indexes, onDone, onCancel }: 
   if (error) return (
     <section className="screen center"><div className="card narrow">
       <h2>Let's get the camera ready</h2><p>{error}</p>
-      <div className="row"><button className="btn" onClick={onCancel}>Back</button><button className="btn primary" onClick={retry}>Try again</button></div>
+      <div className="row"><button className="btn primary" onClick={retry}>Try again</button></div>
     </div></section>
   )
   return (
@@ -67,7 +67,6 @@ export default function Capture({ layout, seconds, indexes, onDone, onCancel }: 
         {count !== null && <div className="count" key={`${pos}-${count}`}>{count}</div>}
         {flash > 0 && <div className="flash" key={flash} />}
       </div>
-      <button className="btn quiet" onClick={onCancel}>Cancel</button>
     </section>
   )
 }

@@ -11,5 +11,6 @@ export interface Mode {
   name: string
   greeting: string
   designs: StripDesign[]
+  stickers: string[]
   background: { sky: [string, string, string]; sparks: string[] }
 }
