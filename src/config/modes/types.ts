@@ -5,6 +5,7 @@ export interface StripDesign {
   ink: string
   accent: string
   confetti: string[] // empty = plain
+  year: string[] // colours of the year's digits, repeated in order
 }
 export interface Mode {
   id: string

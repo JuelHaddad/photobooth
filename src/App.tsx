@@ -8,12 +8,13 @@ import { modes } from './config/modes'
 import { displayYear, loadSettings, saveSettings } from './settings'
 import { unlockAudio } from './sound'
 import { compose, loadStickers, stickerName, stickerUrl, type Sticker } from './stickers'
+import { drawYear, yearFont } from './yearArt'
 import { applyLook, drawStrip, layouts, looks, stripFonts, stripSize, trims, type Layout, type LookId, type TrimId } from './strip'
 
 type Screen = 'welcome' | 'setup' | 'capture' | 'review' | 'decorate' | 'share' | 'settings'
 const IDLE = 90, WARN = 15
 const mode = modes[0]
-const tabs = ['Frame', 'Sparkle', 'Stickers', 'Look', 'Text'] as const
+const tabs = ['Frame', 'Sparkle', 'Stickers', 'Look'] as const
 
 /** Copies the photo so one source canvas can be shown in several places. */
 function Thumb({ photo, look }: { photo: HTMLCanvasElement; look: LookId }) {
@@ -25,6 +26,19 @@ function Thumb({ photo, look }: { photo: HTMLCanvasElement; look: LookId }) {
   return <canvas ref={ref} />
 }
 
+function YearArt({ year }: { year: string }) {
+  const ref = useRef<HTMLCanvasElement>(null)
+  useEffect(() => {
+    let live = true
+    void document.fonts.load(yearFont, year).catch(() => {}).then(() => {
+      const c = ref.current
+      if (live && c) { c.width = 1100; c.height = 380; drawYear(c.getContext('2d')!, year, 550, 190, 250, mode.designs[0].year) }
+    })
+    return () => { live = false }
+  }, [year])
+  return <canvas ref={ref} width={1100} height={380} className="year" role="img" aria-label={year} />
+}
+
 export default function App() {
   const [screen, setScreen] = useState<Screen>('welcome')
   const [settings, setSettings] = useState(loadSettings)
@@ -32,6 +46,7 @@ export default function App() {
   const [timer, setTimer] = useState(settings.timer)
   const [look, setLook] = useState<LookId>('normal')
   const [design, setDesign] = useState(mode.designs[0])
+  const [showGreeting, setShowGreeting] = useState(true)
   const [message, setMessage] = useState('')
   const [photos, setPhotos] = useState<HTMLCanvasElement[]>([])
   // `layout` is what gets photographed; `format` is how the finished strip is arranged.
@@ -54,7 +69,7 @@ export default function App() {
 
   const clearStickers = useCallback(() => { setStickers([]); setPast([]); setFuture([]); setPicked(null) }, [])
   const reset = useCallback(() => {
-    clearStickers(); setTrim('none'); setTab('Frame'); setShotLayout(''); setFormat(layouts[0]); setFirst(0); setPhotos([]); setMessage(''); setLook('normal'); setDesign(mode.designs[0]); setLayout(layouts[0]); setTimer(settings.timer); setScreen('welcome')
+    clearStickers(); setTrim('none'); setTab('Frame'); setShotLayout(''); setFormat(layouts[0]); setFirst(0); setPhotos([]); setMessage(''); setShowGreeting(true); setLook('normal'); setDesign(mode.designs[0]); setLayout(layouts[0]); setTimer(settings.timer); setScreen('welcome')
   }, [settings.timer, clearStickers])
 
   useEffect(() => { void Promise.allSettled([...stripFonts.map(f => document.fonts.load(f, 'Happy 2027')), loadStickers(mode.stickers)]).then(() => setFontsReady(true)) }, [])
@@ -85,8 +100,8 @@ export default function App() {
   }, [screen, reset])
 
   const showStrip = (screen === 'decorate' || screen === 'share') && fontsReady && photos.length > 0
-  const base = useMemo(() => showStrip ? drawStrip([...photos.slice(first), ...photos.slice(0, first)], { trim, layout: format, look, design, greeting: mode.greeting, year, message, eventName: settings.eventName }) : null,
-  [showStrip, trim, photos, first, format, look, design, year, message, settings.eventName])
+  const base = useMemo(() => showStrip ? drawStrip([...photos.slice(first), ...photos.slice(0, first)], { trim, layout: format, look, design, showGreeting, greeting: mode.greeting, year, message, eventName: settings.eventName }) : null,
+  [showStrip, showGreeting, trim, photos, first, format, look, design, year, message, settings.eventName])
 
   // One canvas is both the live preview and the export.
   const strip = useMemo(() => {
@@ -136,7 +151,7 @@ export default function App() {
       <Background mode={mode} paused={screen === 'capture'} />
       {screen === 'welcome' && <section className="screen welcome">
         <h1 className="logo" {...hold}>{settings.boothName}</h1>
-        <p className="greeting">{mode.greeting}</p><p className="year">{year}</p>
+        <p className="greeting">{mode.greeting}</p><YearArt year={year} />
         <button className="btn primary start" onClick={() => { setTimer(settings.timer); setScreen('setup') }}>Start</button>
       </section>}
 
@@ -162,10 +177,13 @@ export default function App() {
 
       {screen === 'decorate' && <section className="screen split">
         <div className="stage">{preview}</div>
-        <div className="card side">
+        <div className="card side edit">
           <h2>Make it yours</h2>
           <div className="tabs">{tabs.map(t => <button key={t} aria-pressed={tab === t} onClick={() => setTab(t)}>{t}</button>)}</div>
-          {tab === 'Frame' && <><h3>Format</h3>
+          {tab === 'Frame' && <><label>Names or a message<input value={message} maxLength={40} enterKeyHint="done" autoComplete="off" onChange={e => setMessage(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur() }} /></label>
+            <div className="chips"><button className="chip" aria-pressed={showGreeting} onClick={() => setShowGreeting(true)}>{mode.greeting} {year}</button>
+              <button className="chip" aria-pressed={!showGreeting} onClick={() => setShowGreeting(false)}>Just my text</button></div>
+            <h3>Format</h3>
             <div className="layouts small">{layouts.map(l => <button key={l.id} className="layout" aria-pressed={l.id === format.id} disabled={l.count > photos.length} onClick={() => changeFormat(l)}>
               <span className={`mini ${l.id}`} aria-hidden>{Array.from({ length: l.count }, (_, i) => <i key={i} />)}</span>{l.count > photos.length ? `Needs ${l.count} photos` : l.name}</button>)}</div>
             {photos.length > format.count && <button className="btn" onClick={() => setFirst(f => (f + 1) % photos.length)}>{format.count === 1 ? 'Use a different photo' : 'Change which photos are used'}</button>}
@@ -181,7 +199,6 @@ export default function App() {
               <button className="chip" disabled={picked === null} onClick={() => { const s = stickers.find(q => q.key === picked); if (s) change([...stickers.filter(q => q !== s), s]) }}>To front</button>
               <button className="chip" disabled={picked === null} onClick={removePicked}>Delete</button></div></>}
           {tab === 'Look' && <div className="chips">{looks.map(l => <button key={l.id} className="chip" aria-pressed={look === l.id} onClick={() => setLook(l.id)}>{l.name}</button>)}</div>}
-          {tab === 'Text' && <label>Names or a message<input value={message} maxLength={40} enterKeyHint="done" autoComplete="off" onChange={e => setMessage(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur() }} /></label>}
           <div className="row end"><button className="btn primary" disabled={!strip} onClick={() => { setPicked(null); setScreen('share') }}>Finish</button></div>
         </div>
       </section>}

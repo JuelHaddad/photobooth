@@ -1,12 +1,13 @@
 import type { StripDesign } from './config/modes'
+import { drawYear, yearFont } from './yearArt'
 
 export type LayoutId = 'strip4' | 'strip3' | 'grid' | 'polaroid'
 export interface Layout { id: LayoutId; name: string; count: number; cols: number; w: number; h: number; pad: number; gap: number; footer: number }
 export const layouts: Layout[] = [
-  { id: 'strip4', name: 'Classic strip', count: 4, cols: 1, w: 1080, h: 810, pad: 60, gap: 36, footer: 400 },
-  { id: 'strip3', name: 'Three photos', count: 3, cols: 1, w: 1080, h: 810, pad: 60, gap: 36, footer: 400 },
-  { id: 'grid', name: 'Two by two', count: 4, cols: 2, w: 880, h: 660, pad: 64, gap: 36, footer: 400 },
-  { id: 'polaroid', name: 'Polaroid', count: 1, cols: 1, w: 1080, h: 1080, pad: 70, gap: 0, footer: 380 },
+  { id: 'strip4', name: 'Classic strip', count: 4, cols: 1, w: 1080, h: 810, pad: 60, gap: 36, footer: 470 },
+  { id: 'strip3', name: 'Three photos', count: 3, cols: 1, w: 1080, h: 810, pad: 60, gap: 36, footer: 470 },
+  { id: 'grid', name: 'Two by two', count: 4, cols: 2, w: 880, h: 660, pad: 64, gap: 36, footer: 470 },
+  { id: 'polaroid', name: 'Polaroid', count: 1, cols: 1, w: 1080, h: 1080, pad: 70, gap: 0, footer: 470 },
 ]
 
 export function stripSize(L: Layout) {
@@ -122,7 +123,7 @@ function drawTrim(g: CanvasRenderingContext2D, trim: TrimId, x: number, y: numbe
   for (let i = 0; i < ny; i++) put(x, y + h - h * i / ny)
 }
 
-export const stripFonts = ['120px "Great Vibes"', '600 90px "Cormorant Garamond"', '500 40px "Jost"']
+export const stripFonts = ['120px "Great Vibes"', '600 90px "Cormorant Garamond"', '500 40px "Jost"', yearFont]
 
 function text(g: CanvasRenderingContext2D, s: string, x: number, y: number, max: number, size: number, font: (n: number) => string) {
   g.font = font(size)
@@ -131,7 +132,7 @@ function text(g: CanvasRenderingContext2D, s: string, x: number, y: number, max:
   g.fillText(s, x, y)
 }
 
-export interface StripOptions { trim: TrimId; layout: Layout; look: LookId; design: StripDesign; greeting: string; year: string; message: string; eventName: string }
+export interface StripOptions { showGreeting: boolean; trim: TrimId; layout: Layout; look: LookId; design: StripDesign; greeting: string; year: string; message: string; eventName: string }
 
 /** The on-screen preview IS this canvas, so the export always matches it. */
 export function drawStrip(photos: HTMLCanvasElement[], o: StripOptions): HTMLCanvasElement {
@@ -169,12 +170,18 @@ export function drawStrip(photos: HTMLCanvasElement[], o: StripOptions): HTMLCan
   g.textAlign = 'center'; g.textBaseline = 'middle'
   const max = W - L.pad * 2.6, mid = W / 2
   g.fillStyle = D.ink
-  text(g, o.greeting, mid, photosEnd + 112, max, 138, n => `${n}px "Great Vibes"`)
-  g.fillStyle = D.accent
-  text(g, o.year, mid, photosEnd + 220, max, 92, n => `600 ${n}px "Cormorant Garamond"`)
-  g.fillStyle = D.ink
-  const line = [o.message.trim(), o.eventName.trim()].filter(Boolean).join('  ·  ')
-  if (line) text(g, line, mid, photosEnd + 316, max, 46, n => `500 ${n}px "Jost"`)
+  const message = o.message.trim(), event = o.eventName.trim(), small = (n: number) => `500 ${n}px "Jost"`, script = (n: number) => `${n}px "Great Vibes"`
+  if (o.showGreeting) {
+    text(g, o.greeting, mid, photosEnd + 108, max, 138, script)
+    drawYear(g, o.year, mid, photosEnd + 262, 176, D.year)
+    const line = [message, event].filter(Boolean).join('  ·  ')
+    g.fillStyle = D.ink
+    if (line) text(g, line, mid, photosEnd + 408, max, 48, small)
+  } else {
+    // Only the guest's own words
+    if (message) text(g, message, mid, photosEnd + (event ? 190 : 230), max, 150, script)
+    if (event) text(g, event, mid, photosEnd + (message ? 345 : 230), max, 50, small)
+  }
   return c
 }
 
