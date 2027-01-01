@@ -4,10 +4,10 @@ import { drawYear, yearFont } from './yearArt'
 export type LayoutId = 'strip4' | 'strip3' | 'grid' | 'polaroid'
 export interface Layout { id: LayoutId; name: string; count: number; cols: number; w: number; h: number; pad: number; gap: number; footer: number }
 export const layouts: Layout[] = [
-  { id: 'strip4', name: 'Classic strip', count: 4, cols: 1, w: 1080, h: 810, pad: 60, gap: 36, footer: 470 },
-  { id: 'strip3', name: 'Three photos', count: 3, cols: 1, w: 1080, h: 810, pad: 60, gap: 36, footer: 470 },
-  { id: 'grid', name: 'Two by two', count: 4, cols: 2, w: 880, h: 660, pad: 64, gap: 36, footer: 470 },
-  { id: 'polaroid', name: 'Polaroid', count: 1, cols: 1, w: 1080, h: 1080, pad: 70, gap: 0, footer: 470 },
+  { id: 'strip4', name: 'Classic strip', count: 4, cols: 1, w: 1080, h: 810, pad: 60, gap: 36, footer: 600 },
+  { id: 'strip3', name: 'Three photos', count: 3, cols: 1, w: 1080, h: 810, pad: 60, gap: 36, footer: 600 },
+  { id: 'grid', name: 'Two by two', count: 4, cols: 2, w: 880, h: 660, pad: 64, gap: 36, footer: 780 },
+  { id: 'polaroid', name: 'Polaroid', count: 1, cols: 1, w: 1080, h: 1080, pad: 70, gap: 0, footer: 600 },
 ]
 
 export function stripSize(L: Layout) {
@@ -151,7 +151,7 @@ export function drawStrip(photos: HTMLCanvasElement[], o: StripOptions): HTMLCan
     for (let i = 0; i < (W * H) / 9000; i++) {
       const x = rand() * W, y = rand() * H, r = 4 + rand() * 9, a = rand() * 6.3, kind = rand(), fade = rand()
       // Keep the middle of the footer clear for the words
-      if (y > photosEnd + 20 && Math.abs(x - W / 2) < W * 0.4) continue
+      if (y > photosEnd + 20 && Math.abs(x - W / 2) < W * 0.48) continue
       g.save(); g.translate(x, y); g.rotate(a)
       g.globalAlpha = 0.45 + fade * 0.5; g.fillStyle = D.confetti[i % D.confetti.length]
       if (kind < 0.5) { g.beginPath(); g.arc(0, 0, r * 0.7, 0, 7); g.fill() } else g.fillRect(-r, -r / 3, r * 2, r / 1.5)
@@ -168,19 +168,21 @@ export function drawStrip(photos: HTMLCanvasElement[], o: StripOptions): HTMLCan
     drawTrim(g, o.trim, x, y, L.w, L.h, i + 1)
   })
   g.textAlign = 'center'; g.textBaseline = 'middle'
-  const max = W - L.pad * 2.6, mid = W / 2
+  // The wording scales with the footer, so it is equally bold on every format
+  const k = L.footer / 600, max = W - L.pad * 1.7, mid = W / 2, at = (y: number) => photosEnd + y * k
+  const message = o.message.trim(), event = o.eventName.trim()
+  const small = (n: number) => `500 ${n}px "Jost"`, script = (n: number) => `${n}px "Great Vibes"`
   g.fillStyle = D.ink
-  const message = o.message.trim(), event = o.eventName.trim(), small = (n: number) => `500 ${n}px "Jost"`, script = (n: number) => `${n}px "Great Vibes"`
   if (o.showGreeting) {
-    text(g, o.greeting, mid, photosEnd + 108, max, 138, script)
-    drawYear(g, o.year, mid, photosEnd + 262, 176, D.year)
-    const line = [message, event].filter(Boolean).join('  ·  ')
+    const line = [message, event].filter(Boolean).join('  ·  '), down = line ? 0 : 40
+    text(g, o.greeting, mid, at(128 + down), max, 172 * k, script)
+    drawYear(g, o.year, mid, at(330 + down), 262 * k, max, D.foil)
     g.fillStyle = D.ink
-    if (line) text(g, line, mid, photosEnd + 408, max, 48, small)
+    if (line) text(g, line, mid, at(510), max, 56 * k, small)
   } else {
     // Only the guest's own words
-    if (message) text(g, message, mid, photosEnd + (event ? 190 : 230), max, 150, script)
-    if (event) text(g, event, mid, photosEnd + (message ? 345 : 230), max, 50, small)
+    if (message) text(g, message, mid, at(event ? 250 : 300), max, 200 * k, script)
+    if (event) text(g, event, mid, at(message ? 440 : 300), max, 60 * k, small)
   }
   return c
 }

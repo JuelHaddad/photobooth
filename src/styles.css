@@ -14,7 +14,7 @@ h1,h2,h3,p { margin:0; } h2 { font:500 2.3rem/1.1 "Cormorant Garamond",serif; } 
 .welcome { display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; }
 .logo { font:500 1.7rem "Cormorant Garamond",serif; padding:16px 28px; touch-action:none; }
 .greeting { font:400 clamp(4.5rem,14vw,9rem)/1.05 "Great Vibes",cursive; color:#fff4d6; text-shadow:0 4px 40px rgba(226,192,122,.45); padding:0 .15em; }
-.year { width:min(620px,86vw); height:auto; margin:.6rem 0 1.4rem; animation:bob 3.6s ease-in-out infinite; } @keyframes bob { 50% { transform:translateY(-8px) rotate(-.8deg); } }
+.year { font:600 clamp(3rem,8vw,5.5rem)/1 "Cormorant Garamond",serif; color:var(--gold); margin:.1em 0 .7em; font-variant-numeric:lining-nums; }
 .btn { appearance:none; display:inline-flex; align-items:center; justify-content:center; min-height:56px; padding:0 28px; border:1px solid var(--line); border-radius:16px; background:rgba(255,255,255,.07); color:var(--ink); font:500 1.05rem Jost,sans-serif; text-decoration:none; cursor:pointer; transition:transform .15s,opacity .2s; }
 .btn:active,.chip:active,.layout:active { transform:scale(.97); } .btn:disabled { opacity:.45; }
 .btn.primary { background:linear-gradient(#f3dba4,#d9b365); color:var(--on-gold); border-color:transparent; box-shadow:0 8px 24px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.55); }
@@ -63,4 +63,4 @@ label { display:flex; flex-direction:column; gap:8px; } input,select { min-heigh
 .viewer h1 { font:500 2.2rem/1.1 "Cormorant Garamond",serif; } .viewer img { max-width:100%; border-radius:8px; -webkit-touch-callout:default; }
 @media (orientation:portrait) { .split { grid-template-columns:1fr; grid-template-rows:minmax(0,1fr) auto; } .split .side { width:100%; max-width:760px; justify-self:center; } .side.edit { max-height:42dvh; --p:24px; gap:12px; } .qr canvas { width:min(60vw,360px)!important; } }
 @media (max-width:620px) { .layouts { grid-template-columns:1fr 1fr; } .card { --p:20px; } }
-@media (prefers-reduced-motion:reduce) { .screen,.count,.year { animation:none; } .flash { animation-duration:.25s; } }
+@media (prefers-reduced-motion:reduce) { .screen,.count { animation:none; } .flash { animation-duration:.25s; } }

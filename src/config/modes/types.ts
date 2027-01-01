@@ -5,7 +5,7 @@ export interface StripDesign {
   ink: string
   accent: string
   confetti: string[] // empty = plain
-  year: string[] // colours of the year's digits, repeated in order
+  foil: string[] // gold gradient for the year, left to right (#rrggbb)
 }
 export interface Mode {
   id: string

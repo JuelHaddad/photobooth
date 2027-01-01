@@ -8,7 +8,6 @@ import { modes } from './config/modes'
 import { displayYear, loadSettings, saveSettings } from './settings'
 import { unlockAudio } from './sound'
 import { compose, loadStickers, stickerName, stickerUrl, type Sticker } from './stickers'
-import { drawYear, yearFont } from './yearArt'
 import { applyLook, drawStrip, layouts, looks, stripFonts, stripSize, trims, type Layout, type LookId, type TrimId } from './strip'
 
 type Screen = 'welcome' | 'setup' | 'capture' | 'review' | 'decorate' | 'share' | 'settings'
@@ -24,19 +23,6 @@ function Thumb({ photo, look }: { photo: HTMLCanvasElement; look: LookId }) {
     c.getContext('2d')!.drawImage(applyLook(photo, look), 0, 0, c.width, c.height)
   }, [photo, look])
   return <canvas ref={ref} />
-}
-
-function YearArt({ year }: { year: string }) {
-  const ref = useRef<HTMLCanvasElement>(null)
-  useEffect(() => {
-    let live = true
-    void document.fonts.load(yearFont, year).catch(() => {}).then(() => {
-      const c = ref.current
-      if (live && c) { c.width = 1100; c.height = 380; drawYear(c.getContext('2d')!, year, 550, 190, 250, mode.designs[0].year) }
-    })
-    return () => { live = false }
-  }, [year])
-  return <canvas ref={ref} width={1100} height={380} className="year" role="img" aria-label={year} />
 }
 
 export default function App() {
@@ -151,7 +137,7 @@ export default function App() {
       <Background mode={mode} paused={screen === 'capture'} />
       {screen === 'welcome' && <section className="screen welcome">
         <h1 className="logo" {...hold}>{settings.boothName}</h1>
-        <p className="greeting">{mode.greeting}</p><YearArt year={year} />
+        <p className="greeting">{mode.greeting}</p><p className="year">{year}</p>
         <button className="btn primary start" onClick={() => { setTimer(settings.timer); setScreen('setup') }}>Start</button>
       </section>}
 

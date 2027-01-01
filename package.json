@@ -9,8 +9,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource/bodoni-moda": "^6.0.1",
     "@fontsource/cormorant-garamond": "^6.0.2",
-    "@fontsource/fredoka": "^6.0.1",
     "@fontsource/great-vibes": "^6.0.3",
     "@fontsource/jost": "^6.0.1",
     "@supabase/supabase-js": "^2.121.0",
