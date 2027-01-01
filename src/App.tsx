@@ -7,6 +7,7 @@ import StickerStage from './StickerStage'
 import { modes } from './config/modes'
 import { displayYear, loadSettings, saveSettings } from './settings'
 import { unlockAudio } from './sound'
+import { updateIfNeeded } from './update'
 import { compose, loadStickers, stickerName, stickerUrl, type Sticker } from './stickers'
 import { applyLook, drawStrip, layouts, looks, stripFonts, stripSize, trims, type Layout, type LookId, type TrimId } from './strip'
 
@@ -84,6 +85,16 @@ export default function App() {
     }, 500)
     return () => clearInterval(t)
   }, [screen, reset])
+
+  useEffect(() => {
+    if (screen !== 'welcome') return
+    let idle = true
+    const check = () => { if (!document.hidden) void updateIfNeeded(() => idle) }
+    check()
+    const t = setInterval(check, 3 * 60_000)
+    document.addEventListener('visibilitychange', check)
+    return () => { idle = false; clearInterval(t); document.removeEventListener('visibilitychange', check) }
+  }, [screen])
 
   const showStrip = (screen === 'decorate' || screen === 'share') && fontsReady && photos.length > 0
   const base = useMemo(() => showStrip ? drawStrip([...photos.slice(first), ...photos.slice(0, first)], { trim, layout: format, look, design, showGreeting, greeting: mode.greeting, year, message, eventName: settings.eventName }) : null,
