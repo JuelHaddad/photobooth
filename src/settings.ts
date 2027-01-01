@@ -1,8 +1,8 @@
-export interface Settings { boothName: string; eventName: string; year: string; timer: number }
+export interface Settings { boothName: string; year: string; timer: number }
 
 const KEY = 'booth-settings'
 const PIN_KEY = 'booth-pin'
-const defaults: Settings = { boothName: 'BEBC Photobooth', eventName: '', year: '', timer: 3 }
+const defaults: Settings = { boothName: 'BEBC Photobooth', year: '', timer: 3 }
 
 export function loadSettings(): Settings {
   try { return { ...defaults, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') } } catch { return defaults }

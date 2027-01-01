@@ -97,8 +97,8 @@ export default function App() {
   }, [screen])
 
   const showStrip = (screen === 'decorate' || screen === 'share') && fontsReady && photos.length > 0
-  const base = useMemo(() => showStrip ? drawStrip([...photos.slice(first), ...photos.slice(0, first)], { trim, layout: format, look, design, showGreeting, greeting: mode.greeting, year, message, eventName: settings.eventName }) : null,
-  [showStrip, showGreeting, trim, photos, first, format, look, design, year, message, settings.eventName])
+  const base = useMemo(() => showStrip ? drawStrip([...photos.slice(first), ...photos.slice(0, first)], { trim, layout: format, look, design, showGreeting, greeting: mode.greeting, year, message }) : null,
+  [showStrip, showGreeting, trim, photos, first, format, look, design, year, message])
 
   // One canvas is both the live preview and the export.
   const strip = useMemo(() => {

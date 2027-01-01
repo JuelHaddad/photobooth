@@ -38,7 +38,6 @@ export default function SettingsPanel({ value, onChange, onClose }: { value: Set
     <section className="screen center"><div className="card settings">
       <h2>Booth settings</h2>
       <label>Booth name<input value={value.boothName} maxLength={40} onChange={e => set({ boothName: e.target.value })} /></label>
-      <label>Event name, printed on each strip<input value={value.eventName} maxLength={50} onChange={e => set({ eventName: e.target.value })} /></label>
       <label>Year (blank = automatic)<input value={value.year} inputMode="numeric" maxLength={4} onChange={e => set({ year: e.target.value.replace(/\D/g, '') })} /></label>
       <label>Default timer<select value={value.timer} onChange={e => set({ timer: Number(e.target.value) })}>{[3, 5, 10].map(t => <option key={t} value={t}>{t} seconds</option>)}</select></label>
       <h3>Booth login</h3>

@@ -132,7 +132,7 @@ function text(g: CanvasRenderingContext2D, s: string, x: number, y: number, max:
   g.fillText(s, x, y)
 }
 
-export interface StripOptions { showGreeting: boolean; trim: TrimId; layout: Layout; look: LookId; design: StripDesign; greeting: string; year: string; message: string; eventName: string }
+export interface StripOptions { showGreeting: boolean; trim: TrimId; layout: Layout; look: LookId; design: StripDesign; greeting: string; year: string; message: string }
 
 /** The on-screen preview IS this canvas, so the export always matches it. */
 export function drawStrip(photos: HTMLCanvasElement[], o: StripOptions): HTMLCanvasElement {
@@ -170,20 +170,23 @@ export function drawStrip(photos: HTMLCanvasElement[], o: StripOptions): HTMLCan
   g.textAlign = 'center'; g.textBaseline = 'middle'
   // The wording scales with the footer, so it is equally bold on every format
   const k = L.footer / 600, max = W - L.pad * 1.7, mid = W / 2, at = (y: number) => photosEnd + y * k
-  const message = o.message.trim(), event = o.eventName.trim()
+  const message = o.message.trim()
   const small = (n: number) => `500 ${n}px "Jost"`, script = (n: number) => `${n}px "Great Vibes"`
   g.fillStyle = D.ink
   if (o.showGreeting) {
-    const line = [message, event].filter(Boolean).join('  ·  '), down = line ? 0 : 40
+    const down = message ? 0 : 40
     text(g, o.greeting, mid, at(128 + down), max, 172 * k, script)
     drawYear(g, o.year, mid, at(330 + down), 262 * k, max, D.foil)
     g.fillStyle = D.ink
-    if (line) text(g, line, mid, at(510), max, 56 * k, small)
+    if (message) text(g, message, mid, at(510), max, 56 * k, small)
   } else {
     // Only the guest's own words
-    if (message) text(g, message, mid, at(event ? 250 : 300), max, 200 * k, script)
-    if (event) text(g, event, mid, at(message ? 440 : 300), max, 60 * k, small)
+    if (message) text(g, message, mid, at(300), max, 200 * k, script)
   }
+  // A small signature, so a shared photo says where it was taken
+  g.fillStyle = D.ink; g.globalAlpha = 0.8
+  text(g, 'BEBC', mid, at(570), max, 32 * k, small)
+  g.globalAlpha = 1
   return c
 }
 
