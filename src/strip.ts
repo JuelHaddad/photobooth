@@ -185,7 +185,7 @@ export function drawStrip(photos: HTMLCanvasElement[], o: StripOptions): HTMLCan
   }
   // A small signature, so a shared photo says where it was taken
   g.fillStyle = D.ink; g.globalAlpha = 0.8
-  text(g, 'BEBC', mid, at(570), max, 32 * k, small)
+  g.textAlign = 'right'; text(g, 'BEBC', W - L.pad, at(570), max, 32 * k, small)
   g.globalAlpha = 1
   return c
 }
